@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AgriMarket – Full Prototype</title>
+<style>
+  :root{
+    --green:#2e7d32;
+    --green-d:#246428;
+    --bg:#f5f7fb;
+    --card:#ffffff;
+    --text:#111827;
+    --muted:#6b7280;
+    --line:#e5e7eb;
+    --accent:#ffb020;
+    --ok:#16a34a;
+    --warn:#eab308;
+    --danger:#e11d48;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+  /* Header */
+  header{
+    position:sticky;top:0;z-index:1000;background:var(--card);
+    border-bottom:1px solid var(--line);padding:.7rem .9rem;
+    display:flex;align-items:center;gap:.6rem;
+  }
+  .brand{display:flex;align-items:center;gap:.6rem;font-weight:700;color:var(--green)}
+  .logo{width:28px;height:28px;border-radius:6px;background:var(--green);display:grid;place-items:center;color:#fff;font-size:16px}
+  .spacer{flex:1}
+  .chip{padding:.3rem .55rem;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:.85rem;color:var(--green);cursor:pointer}
+  .chip:active{transform:scale(.98)}
+  /* Tabs */
+  .tabs{display:flex;gap:.6rem;padding:.5rem .9rem;background:transparent;position:sticky;top:52px;z-index:999}
+  .tab{flex:1;text-align:center;background:#fff;border:1px solid var(--line);padding:.55rem;border-radius:10px;color:#374151;cursor:pointer}
+  .tab.active{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+  /* Content */
+  .container{max-width:720px;margin:0 auto;padding:1rem .9rem 5rem}
+  /* Filters */
+  .filters{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.75rem}
+  .input,select{padding:.55rem .6rem;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:.95rem;color:#111827}
+  .input{flex:1}
+  .pill{background:#eef6f0;color:#1f5d2a;padding:.35rem .6rem;border-radius:999px;font-size:.8rem}
+  /* Cards */
+  .grid{display:grid;grid-template-columns:1fr;gap:.9rem}
+  @media(min-width:580px){.grid{grid-template-columns:1fr 1fr}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+  .thumb{height:140px;background:#ddd;display:block;background-size:cover;background-position:center}
+  .body{padding:.8rem}
+  .title{margin:.1rem 0 .35rem;font-size:1.05rem;font-weight:700}
+  .meta{color:#6b7280;font-size:.9rem;margin-bottom:.35rem}
+  .badges{display:flex;gap:.4rem;flex-wrap:wrap;margin:.4rem 0}
+  .badge{background:#f3f4f6;border:1px solid #e5e7eb;padding:.2rem .5rem;border-radius:999px;font-size:.75rem;color:#374151}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.6rem}
+  .btn{background:var(--green);color:#fff;border:none;border-radius:10px;padding:.55rem .8rem;cursor:pointer;font-weight:600}
+  .btn:active{transform:scale(.98)}
+  .btn.secondary{background:#eef2f7;color:#111827;border:1px solid var(--line)}
+  .btn.warn{background:var(--accent);color:#111827}
+  .btn.ghost{background:transparent;border:1px dashed var(--line);color:#374151}
+  /* Empty states */
+  .empty{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:1.2rem;text-align:center;color:#6b7280}
+  /* Modal */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:1200;padding:1rem}
+  .modal{background:#fff;border-radius:14px;max-width:560px;width:100%;border:1px solid var(--line)}
+  .modal header{position:unset;border-bottom:1px solid var(--line)}
+  .modal .content{padding:1rem}
+  .grid2{display:grid;grid-template-columns:1fr;gap:.7rem}
+  @media(min-width:520px){.grid2{grid-template-columns:1fr 1fr}}
+  .field label{display:block;font-size:.85rem;color:#374151;margin:0 0 .25rem}
+  .field input,.field select,.field textarea{
+    width:100%;padding:.55rem .6rem;border:1px solid var(--line);border-radius:8px;background:#fff
+  }
+  .hint{font-size:.78rem;color:#6b7280;margin-top:.25rem}
+  .actions{display:flex;gap:.6rem;justify-content:flex-end;padding:0 1rem 1rem}
+  /* Toast */
+  .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:.6rem .8rem;border-radius:999px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:1500}
+  .toast.show{opacity:1}
+  /* Footer bar */
+  .footer{
+    position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);
+    display:flex;gap:.7rem;padding:.6rem .9rem;z-index:1100
+  }
+  .footer .btn{flex:1}
+  /* Offer list */
+  .offer{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.8rem;display:flex;justify-content:space-between;align-items:center;gap:.6rem}
+  .offer + .offer{margin-top:.6rem}
+  .offer .who{font-weight:600}
+  .muted{color:#6b7280}
+  .section-title{font-size:1rem;font-weight:700;margin:.2rem 0 .6rem}
+  /* Profile */
+  .profile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:1rem}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><div class="logo">Ag</div><span id="appName">AgriMarket</span></div>
+  <div class="spacer"></div>
+  <button class="chip" id="langBtn" onclick="toggleLang()">EN / తెలుగు</button>
+  <button class="chip" onclick="openHelp()"><span id="helpTxt">Help</span></button>
+</header>
+
+<div class="tabs">
+  <div class="tab active" id="tabHome" onclick="nav('home')">🏠 <span id="tabHomeTxt">Home</span></div>
+  <div class="tab" id="tabMine" onclick="nav('mine')">📦 <span id="tabMineTxt">My Listings</span></div>
+  <div class="tab" id="tabOffers" onclick="nav('offers')">💬 <span id="tabOffersTxt">Offers</span></div>
+  <div class="tab" id="tabProfile" onclick="nav('profile')">👤 <span id="tabProfileTxt">Profile</span></div>
+</div>
+
+<div class="container">
+  <!-- Home -->
+  <div id="screen-home">
+    <div class="filters">
+      <input class="input" id="searchBox" placeholder="Search crop or place" oninput="renderHome()" />
+      <select id="filterCrop" onchange="renderHome()">
+        <option value="all">All Crops</option>
+      </select>
+      <select id="filterDistrict" onchange="renderHome()">
+        <option value="all">All Districts</option>
+      </select>
+      <select id="filterGrade" onchange="renderHome()">
+        <option value="all">All Grades</option>
+        <option>A</option><option>B</option><option>C</option>
+      </select>
+    </div>
+    <div class="grid" id="homeGrid"></div>
+    <div id="homeEmpty" class="empty" style="display:none"></div>
+  </div>
+
+  <!-- My Listings -->
+  <div id="screen-mine" style="display:none">
+    <div class="row" style="margin-bottom:.7rem">
+      <div class="pill" id="mineSummary">You have 0 active listings</div>
+      <button class="btn ghost" onclick="openAddModal()" id="addListingBtn">+ Add Listing</button>
+    </div>
+    <div class="grid" id="mineGrid"></div>
+    <div id="mineEmpty" class="empty" style="display:none"></div>
+  </div>
+
+  <!-- Offers (global) -->
+  <div id="screen-offers" style="display:none">
+    <div class="row" style="margin-bottom:.4rem">
+      <div class="pill" id="offersHint">Select a listing to view offers</div>
+      <select id="offerSort" onchange="renderOffersForCurrent()">
+        <option value="desc">Sort by Price: High → Low</option>
+        <option value="asc">Sort by Price: Low → High</option>
+      </select>
+    </div>
+    <div id="offersHeader" class="card" style="display:none">
+      <div class="body">
+        <div class="title" id="offersTitle">Offers for …</div>
+        <div class="meta" id="offersMeta"></div>
+      </div>
+    </div>
+    <div id="offerList"></div>
+    <div id="offersEmpty" class="empty" style="display:none"></div>
+  </div>
+
+  <!-- Profile -->
+  <div id="screen-profile" style="display:none">
+    <div class="profile">
+      <div class="row">
+        <div>
+          <div class="title" id="profName">Ravi (Farmer)</div>
+          <div class="meta" id="profMeta">Guntur • Telugu</div>
+        </div>
+        <button class="btn secondary" onclick="toggleLang()" id="profLangBtn">Switch Language</button>
+      </div>
+      <div class="section-title" style="margin-top:1rem" id="profPrefs">Preferences</div>
+      <div class="grid2">
+        <div class="field">
+          <label id="prefLangLbl">App Language</label>
+          <select onchange="onProfileLangChange(this)">
+            <option value="en">English</option>
+            <option value="te">తెలుగు</option>
+          </select>
+        </div>
+        <div class="field">
+          <label id="prefDistLbl">District</label>
+          <input value="Guntur" />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer actions -->
+<div class="footer">
+  <button class="btn" onclick="openAddModal()" id="ftAdd">+ Add Listing</button>
+  <button class="btn secondary" onclick="nav('offers')" id="ftOffers">View Offers</button>
+</div>
+
+<!-- Add Listing Modal -->
+<div class="modal-backdrop" id="addModal">
+  <div class="modal">
+    <header>
+      <div class="brand"><div class="logo">Ag</div><span id="addTitle">New Listing</span></div>
+      <div class="spacer"></div>
+      <button class="chip" onclick="closeAddModal()">✕</button>
+    </header>
+    <div class="content">
+      <div class="grid2">
+        <div class="field">
+          <label id="lblCrop">Crop</label>
+          <input id="fCrop" placeholder="e.g., Tomatoes" />
+          <div class="hint" id="hintCrop">Use common crop name</div>
+        </div>
+        <div class="field">
+          <label id="lblVariety">Variety</label>
+          <input id="fVar" placeholder="e.g., Local" />
+        </div>
+        <div class="field">
+          <label id="lblQty">Quantity</label>
+          <input id="fQty" type="number" placeholder="e.g., 500" />
+          <div class="hint" id="hintQty">Numbers only</div>
+        </div>
+        <div class="field">
+          <label id="lblUnit">Unit</label>
+          <select id="fUnit"><option>kg</option><option>ton</option></select>
+        </div>
+        <div class="field">
+          <label id="lblGrade">Grade</label>
+          <select id="fGrade"><option>A</option><option>B</option><option>C</option></select>
+        </div>
+        <div class="field">
+          <label id="lblHarvest">Harvest Date</label>
+          <input id="fDate" type="date" />
+        </div>
+        <div class="field">
+          <label id="lblDistrict">District</label>
+          <input id="fDist" placeholder="e.g., Guntur" />
+        </div>
+        <div class="field">
+          <label id="lblLocation">Location</label>
+          <input id="fLoc" placeholder="Village / Market" />
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label id="lblImages">Photos</label>
+          <input id="fImg" type="file" accept="image/*" multiple />
+          <div class="hint" id="hintImg">Preview shows first selected image only (mock)</div>
+          <div id="imgPreview" style="margin-top:.4rem;height:120px;border:1px dashed var(--line);border-radius:10px;background:#fafafa;display:grid;place-items:center;color:#6b7280">No image</div>
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label id="lblNotes">Notes</label>
+          <textarea id="fNotes" rows="3" placeholder="Quality, packaging, pickup time…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn secondary" onclick="closeAddModal()" id="btnCancel">Cancel</button>
+      <button class="btn" onclick="saveListing()" id="btnSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Saved</div>
+
+<script>
+/* State */
+let lang = 'en';
+let currentOffersFor = null; // listing id
+let listings = [
+  {id:'l1', farmer:'Sita', crop:'Tomatoes', variety:'Local', qty:500, unit:'kg', grade:'A', date:'2025-08-12', district:'Guntur', location:'Guntur Mkt', img:'https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=1200&auto=format&fit=crop', status:'open'},
+  {id:'l2', farmer:'Raju', crop:'Onions', variety:'Nashik', qty:300, unit:'kg', grade:'B', date:'2025-08-10', district:'Vijayawada', location:'VJA Yard', img:'https://images.unsplash.com/photo-1604909052627-bf0b3a7a3a5b?q=80&w=1200&auto=format&fit=crop', status:'open'},
+  {id:'l3', farmer:'Lakshmi', crop:'Chillies', variety:'Teja', qty:200, unit:'kg', grade:'A', date:'2025-08-09', district:'Guntur', location:'NTR Mkt', img:'https://images.unsplash.com/photo-1604908177284-42928de0b923?q=80&w=1200&auto=format&fit=crop', status:'open'}
+];
+let offers = {
+  l1:[
+    {id:'o11', buyer:'FreshMart', price:22, qty:300, note:'Pickup today 5pm'},
+    {id:'o12', buyer:'CityVeg',   price:21, qty:500, note:'Cash on pickup'}
+  ],
+  l2:[
+    {id:'o21', buyer:'Metro Foods', price:18, qty:200, note:'Need clean sacks'},
+    {id:'o22', buyer:'BulkKart',    price:19, qty:250, note:'Tomorrow pickup'}
+  ],
+  l3:[
+    {id:'o31', buyer:'SpiceCo', price:85, qty:150, note:'Moisture <12%'},
+    {id:'o32', buyer:'Reddy Traders', price:82, qty:100, note:'Immediate'}
+  ]
+};
+
+/* Translations */
+const t = {
+  en:{
+    appName:'AgriMarket',
+    Help:'Help',
+    tabs:{home:'Home', mine:'My Listings', offers:'Offers', profile:'Profile'},
+    search:'Search crop or place',
+    filter:{allCrops:'All Crops', allDists:'All Districts', allGrades:'All Grades', sortHi:'Sort by Price: High → Low', sortLo:'Sort by Price: Low → High'},
+    emptyHome:'No listings match your filters. Try clearing them.',
+    addBtn:'+ Add Listing',
+    viewOffers:'View Offers',
+    kg:'kg', ton:'ton',
+    mineSummary:(n)=>`You have ${n} active listing${n===1?'':'s'}`,
+    emptyMine:'You have no listings yet. Add one to get offers.',
+    offersHint:'Select a listing to view offers',
+    offersFor:(c)=>`Offers for ${c}`,
+    meta:(g,d)=>`Grade ${g} • ${d}`,
+    emptyOffers:'No offers yet. Share your listing with buyers.',
+    profile:{name:'Ravi (Farmer)', meta:'Guntur • Telugu', prefs:'Preferences', lang:'App Language', dist:'District'},
+    modal:{title:'New Listing', crop:'Crop', variety:'Variety', qty:'Quantity', unit:'Unit', grade:'Grade', date:'Harvest Date', dist:'District', loc:'Location', notes:'Notes', photos:'Photos', hints:{crop:'Use common crop name', qty:'Numbers only', img:'Preview shows first selected image only (mock)'} , cancel:'Cancel', save:'Save'},
+    toastSaved:'Listing saved',
+    accept:'Accept Offer',
+    accepted:'Deal Confirmed',
+    acceptedNote:'The buyer will contact you soon.',
+    back:'Back'
+  },
+  te:{
+    appName:'వ్యవసాయ మార్కెట్',
+    Help:'సహాయం',
+    tabs:{home:'హోమ్', mine:'నా జాబితాలు', offers:'ఆఫర్లు', profile:'ప్రొఫైల్'},
+    search:'పంట లేదా చోటు వెతకండి',
+    filter:{allCrops:'అన్ని పంటలు', allDists:'అన్ని జిల్లాలు', allGrades:'అన్ని గ్రేడ్‌లు', sortHi:'ధర: ఎక్కువ → తక్కువ', sortLo:'ధర: తక్కువ → ఎక్కువ'},
+    emptyHome:'మీ ఫిల్టర్లకు సరిపడే జాబితాలు లేవు. అవి క్లియర్ చేయండి.',
+    addBtn:'+ కొత్త జాబితా',
+    viewOffers:'ఆఫర్లు చూడండి',
+    kg:'కిలోలు', ton:'టన్నులు',
+    mineSummary:(n)=>`మీ వద్ద ${n} క్రియాశీల జాబితా${n===1?'':'లు'} ఉన్నాయి`,
+    emptyMine:'మీరు ఇంకా ఏ జాబితా జోడించలేదు. ఆఫర్లు పొందడానికి ఒకటి జోడించండి.',
+    offersHint:'ఆఫర్లు చూడడానికి జాబితాను ఎంచుకోండి',
+    offersFor:(c)=>`${c} కి ఆఫర్లు`,
+    meta:(g,d)=>`గ్రేడ్ ${g} • ${d}`,
+    emptyOffers:'ఇంకా ఆఫర్లు లేవు. మీ జాబితాను కొనుగోలుదారులతో పంచుకోండి.',
+    profile:{name:'రవి (రైతు)', meta:'గుంటూరు • తెలుగు', prefs:'అభిరుచులు', lang:'యాప్ భాష', dist:'జిల్లా'},
+    modal:{title:'కొత్త జాబితా', crop:'పంట', variety:'వెరైటీ', qty:'పరిమాణం', unit:'యూనిట్', grade:'గ్రేడ్', date:'పంట తేది', dist:'జిల్లా', loc:'ప్రాంతం', notes:'గమనికలు', photos:'ఫోటోలు', hints:{crop:'పరిచయమైన పంట పేరు వాడండి', qty:'సంఖ్యలు మాత్రమే', img:'ప్రీవ్యూ కేవలం మొదటి చిత్రాన్ని చూపిస్తుంది (మాక్)'} , cancel:'రద్దు', save:'సేవ్'},
+    toastSaved:'జాబితా సేవ్ అయింది',
+    accept:'ఆఫర్ అంగీకరించండి',
+    accepted:'ఒప్పందం ఖరారు',
+    acceptedNote:'కొనుగోలుదారు త్వరలో సంప్రదిస్తారు.',
+    back:'వెనక్కి'
+  }
+};
+
+/* UI Utilities */
+const $ = (id)=>document.getElementById(id);
+function toast(msg){
+  const el = $('toast'); el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 1600);
+}
+
+/* Navigation */
+function nav(to){
+  ['home','mine','offers','profile'].forEach(k=>{
+    $(`screen-${k}`).style.display = (k===to)?'block':'none';
+    $(`tab${k[0].toUpperCase()+k.slice(1)}`).classList.toggle('active', k===to);
+  });
+  if(to==='home') renderHome();
+  if(to==='mine') renderMine();
+  if(to==='offers') renderOffersLanding();
+  if(to==='profile') renderProfile();
+}
+
+/* Render Home */
+function unique(arr){return [...new Set(arr)]}
+function opts(select, arr, firstLabel){
+  select.innerHTML='';
+  const first = document.createElement('option'); first.value='all'; first.textContent=firstLabel; select.appendChild(first);
+  arr.forEach(v=>{const o=document.createElement('option'); o.value=v; o.textContent=v; select.appendChild(o);});
+}
+function renderHome(){
+  // build filters once
+  const crops = unique(listings.map(x=>x.crop));
+  const dists = unique(listings.map(x=>x.district));
+  opts($('filterCrop'), crops, t[lang].filter.allCrops);
+  opts($('filterDistrict'), dists, t[lang].filter.allDists);
+  // keep selected if existed
+  if(!$('filterCrop').dataset.init){$('filterCrop').dataset.init='1';}
+  if(!$('filterDistrict').dataset.init){$('filterDistrict').dataset.init='1';}
+  // search/filter
+  const q = $('searchBox').value.toLowerCase();
+  const fCrop = $('filterCrop').value;
+  const fDist = $('filterDistrict').value;
+  const fGrade = $('filterGrade').value;
+  const grid = $('homeGrid');
+  grid.innerHTML='';
+  let shown=0;
+  listings.forEach(L=>{
+    if(q && !(L.crop.toLowerCase().includes(q) || L.location.toLowerCase().includes(q) || L.district.toLowerCase().includes(q))) return;
+    if(fCrop!=='all' && L.crop!==fCrop) return;
+    if(fDist!=='all' && L.district!==fDist) return;
+    if(fGrade!=='all' && L.grade!==fGrade) return;
+    shown++;
+    const card = document.createElement('div'); card.className='card';
+    const img = document.createElement('div'); img.className='thumb'; img.style.backgroundImage=`url('${L.img}')`;
+    const body = document.createElement('div'); body.className='body';
+    const ttl = document.createElement('div'); ttl.className='title'; ttl.textContent = `${L.crop} • ${L.qty}${L.unit}`;
+    const meta = document.createElement('div'); meta.className='meta'; meta.textContent = `${t[lang].meta(L.grade, L.district)} • ${L.date}`;
+    const badges = document.createElement('div'); badges.className='badges';
+    badges.innerHTML = `<span class="badge">${L.variety}</span><span class="badge">${L.location}</span><span class="badge">${L.status}</span>`;
+    const row = document.createElement('div'); row.className='row';
+    const view = document.createElement('button'); view.className='btn'; view.textContent=t[lang].viewOffers; view.onclick=()=>openOffers(L.id);
+    const add = document.createElement('button'); add.className='btn secondary'; add.textContent=t[lang].addBtn; add.onclick=openAddModal;
+    row.append(view, add);
+    body.append(ttl, meta, badges, row);
+    card.append(img, body);
+    grid.append(card);
+  });
+  $('homeEmpty').style.display = shown? 'none':'block';
+  $('homeEmpty').textContent = t[lang].emptyHome;
+}
+
+/* Render Mine */
+function renderMine(){
+  const grid = $('mineGrid'); grid.innerHTML='';
+  let mine = listings.filter(l=>['Sita','Ravi','Lakshmi','Raju'].includes(l.farmer)); // pretend all are mine for demo
+  $('mineSummary').textContent = t[lang].mineSummary(mine.length);
+  if(mine.length===0){$('mineEmpty').style.display='block'; $('mineEmpty').textContent=t[lang].emptyMine; return;}
+  $('mineEmpty').style.display='none';
+  mine.forEach(L=>{
+    const card = document.createElement('div'); card.className='card';
+    const body = document.createElement('div'); body.className='body';
+    const ttl = document.createElement('div'); ttl.className='title'; ttl.textContent = `${L.crop} • ${L.qty}${L.unit}`;
+    const meta = document.createElement('div'); meta.className='meta'; meta.textContent = `${t[lang].meta(L.grade, L.district)} • ${L.date}`;
+    const row = document.createElement('div'); row.className='row';
+    const view = document.createElement('button'); view.className='btn'; view.textContent=t[lang].viewOffers; view.onclick=()=>openOffers(L.id);
+    const del = document.createElement('button'); del.className='btn warn'; del.textContent='Close'; del.onclick=()=>closeListing(L.id);
+    row.append(view, del);
+    body.append(ttl, meta, row);
+    card.append(body);
+    grid.append(card);
+  });
+}
+
+/* Offers */
+function openOffers(id){
+  currentOffersFor = id;
+  nav('offers');
+  renderOffersForCurrent();
+}
+function renderOffersLanding(){
+  $('offersHint').textContent = t[lang].offersHint;
+  $('offersHeader').style.display='none';
+  $('offerList').innerHTML='';
+  $('offersEmpty').style.display='block';
+  $('offersEmpty').textContent = t[lang].offersHint;
+}
+function renderOffersForCurrent(){
+  if(!currentOffersFor){renderOffersLanding(); return;}
+  const L = listings.find(x=>x.id===currentOffersFor);
+  $('offersHeader').style.display='block';
+  $('offersTitle').textContent = t[lang].offersFor(L.crop);
+  $('offersMeta').textContent = `${t[lang].meta(L.grade, L.district)} • ${L.qty}${L.unit} • ${L.date}`;
+  const list = (offers[L.id]||[]).slice();
+  const dir = $('offerSort').value;
+  list.sort((a,b)=>dir==='desc'?b.price-a.price:a.price-b.price);
+  const wrap = $('offerList'); wrap.innerHTML='';
+  if(list.length===0){
+    $('offersEmpty').style.display='block';
+    $('offersEmpty').textContent = t[lang].emptyOffers;
+    return;
+  }
+  $('offersEmpty').style.display='none';
+  list.forEach(O=>{
+    const row = document.createElement('div'); row.className='offer';
+    const left = document.createElement('div');
+    left.innerHTML = `<div class="who">${O.buyer}</div><div class="muted">${O.qty}${L.unit} • ${O.note||''}</div>`;
+    const right = document.createElement('div');
+    const price = document.createElement('div'); price.style.fontWeight='800'; price.textContent = `₹${O.price}/${L.unit}`;
+    const act = document.createElement('button'); act.className='btn'; act.textContent=t[lang].accept; act.onclick=()=>acceptOffer(L,O);
+    right.append(price, act);
+    row.append(left,right);
+    wrap.append(row);
+  });
+}
+function acceptOffer(L,O){
+  toast(t[lang].accepted);
+  // mark listing closed (mock)
+  L.status = 'accepted';
+  renderHome(); renderMine(); renderOffersForCurrent();
+}
+
+/* Add Listing */
+function openAddModal(){ $('addModal').style.display='flex'; }
+function closeAddModal(){ $('addModal').style.display='none'; }
+$('fImg').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  const prev = $('imgPreview');
+  if(!file){prev.textContent='No image'; prev.style.background=''; return;}
+  const reader = new FileReader();
+  reader.onload = ()=>{ prev.textContent=''; prev.style.background=`center/cover no-repeat url('${reader.result}')`; };
+  reader.readAsDataURL(file);
+});
+function saveListing(){
+  const crop = $('fCrop').value.trim();
+  const qty = parseFloat($('fQty').value);
+  const unit = $('fUnit').value;
+  const grade = $('fGrade').value;
+  const date = $('fDate').value;
+  const dist = $('fDist').value.trim();
+  const loc = $('fLoc').value.trim();
+  const variety = $('fVar').value.trim()||'';
+  if(!crop || !qty || !date || !dist || !loc){
+    alert('Please fill required fields'); return;
+  }
+  const id = 'l'+(Math.random().toString(36).slice(2,7));
+  listings.unshift({
+    id, farmer:'Ravi', crop, variety, qty, unit, grade, date, district:dist, location:loc,
+    img:'https://images.unsplash.com/photo-1461354464878-ad92f492a5a0?q=80&w=1200&auto=format&fit=crop', status:'open'
+  });
+  offers[id] = [];
+  closeAddModal();
+  toast(t[lang].toastSaved);
+  nav('mine');
+}
+
+/* Close listing */
+function closeListing(id){
+  const L = listings.find(x=>x.id===id);
+  if(!L) return;
+  L.status = 'closed';
+  toast('Closed');
+  renderMine(); renderHome();
+}
+
+/* Profile */
+function renderProfile(){
+  $('profName').textContent = t[lang].profile.name;
+  $('profMeta').textContent = t[lang].profile.meta;
+  $('profPrefs').textContent = t[lang].profile.prefs;
+  $('prefLangLbl').textContent = t[lang].profile.lang;
+  $('prefDistLbl').textContent = t[lang].profile.dist;
+  $('profLangBtn').textContent = (lang==='en'?'Switch Language':'భాష మార్చండి');
+}
+function onProfileLangChange(sel){
+  lang = sel.value; applyLang();
+}
+
+/* Language */
+function applyLang(){
+  $('appName').textContent = t[lang].appName;
+  $('helpTxt').textContent = t[lang].Help;
+  $('tabHomeTxt').textContent = t[lang].tabs.home;
+  $('tabMineTxt').textContent = t[lang].tabs.mine;
+  $('tabOffersTxt').textContent = t[lang].tabs.offers;
+  $('tabProfileTxt').textContent = t[lang].tabs.profile;
+  $('searchBox').placeholder = t[lang].search;
+  $('offerSort').options[0].textContent = t[lang].filter.sortHi;
+  $('offerSort').options[1].textContent = t[lang].filter.sortLo;
+  $('ftAdd').textContent = t[lang].addBtn;
+  $('ftOffers').textContent = t[lang].tabs.offers;
+  $('addListingBtn').textContent = t[lang].addBtn;
+  $('offersHint').textContent = t[lang].offersHint;
+
+  // Modal labels
+  $('addTitle').textContent = t[lang].modal.title;
+  $('lblCrop').textContent = t[lang].modal.crop;
+  $('lblVariety').textContent = t[lang].modal.variety;
+  $('lblQty').textContent = t[lang].modal.qty;
+  $('lblUnit').textContent = t[lang].modal.unit;
+  $('lblGrade').textContent = t[lang].modal.grade;
+  $('lblHarvest').textContent = t[lang].modal.date;
+  $('lblDistrict').textContent = t[lang].modal.dist;
+  $('lblLocation').textContent = t[lang].modal.loc;
+  $('lblNotes').textContent = t[lang].modal.notes;
+  $('lblImages').textContent = t[lang].modal.photos;
+  $('hintCrop').textContent = t[lang].modal.hints.crop;
+  $('hintQty').textContent = t[lang].modal.hints.qty;
+  $('hintImg').textContent = t[lang].modal.hints.img;
+  $('btnCancel').textContent = t[lang].modal.cancel;
+  $('btnSave').textContent = t[lang].modal.save;
+
+  renderHome(); renderMine();
+  if(currentOffersFor) renderOffersForCurrent(); else renderOffersLanding();
+  renderProfile();
+}
+function toggleLang(){ lang = (lang==='en')?'te':'en'; applyLang(); }
+
+/* Help */
+function openHelp(){ alert('This is a static prototype. Add listings, filter, view offers, and switch languages.'); }
+
+/* Init */
+function init(){
+  // seed filter options
+  renderHome();
+  renderMine();
+  renderOffersLanding();
+  renderProfile();
+  applyLang();
+}
+init();
+</script>
+</body>
+</html>
